@@ -191,6 +191,7 @@ function pintar() {
 // Escucha continua con palabra de activación "Athena"
 let escuchando = false;   // el usuario activó la escucha
 let esperaHasta = 0;      // tras decir solo "Athena", acepta la siguiente frase sin repetirla
+let sesionManual = false; // al tocar el botón, la siguiente frase se acepta sin decir "Athena"
 let haEscuchado = false;  // true cuando el micrófono ya arrancó alguna vez (distingue permiso de reinicio en iPhone)
 
 function pintarMic() {
@@ -209,7 +210,7 @@ function tratarFrase(t) {
     esperaHasta = 0;
     return procesar(resto);
   }
-  if (pendiente || Date.now() < esperaHasta) { esperaHasta = 0; return procesar(t); }
+  if (pendiente || Date.now() < esperaHasta || sesionManual) { sesionManual = false; esperaHasta = 0; return procesar(t); }
   // Sin la palabra "Athena": se ignora
 }
 
@@ -252,6 +253,7 @@ if (SR) {
     } else {
       if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
       escuchando = true;
+      sesionManual = true;
       try { rec.start(); } catch (_) {}
       $('estado').textContent = 'Di "Athena" seguido de lo que quieres.';
     }
